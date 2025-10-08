@@ -1,0 +1,28 @@
+# Source files (only ship compiled JS)
+src/
+
+# Tests
+__tests__/
+coverage/
+*.test.ts
+*.test.js
+
+# Development files
+.gitignore
+.npmignore
+jest.config.js
+tsconfig.json
+TESTING.md
+
+# CI/CD
+.github/
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+
+# TypeScript cache
+*.tsbuildinfo
