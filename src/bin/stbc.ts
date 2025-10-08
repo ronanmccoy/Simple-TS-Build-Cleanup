@@ -65,8 +65,8 @@ Ignored directories:
   - dist/
 
 What it does:
-  - Removes .js files when a corresponding .ts file exists
-  - Removes .d.ts files when a corresponding .ts file exists
+  - Removes .js files when a corresponding .ts or .tsx file exists
+  - Removes .d.ts files when a corresponding .ts or .tsx file exists
   - Recursively processes all subdirectories
     `);
   process.exit(0);
@@ -182,8 +182,9 @@ const jsFiles: string[] = findFiles(targetDir, ".js", [
 for (const jsFile of jsFiles) {
   const baseName = jsFile.slice(0, -3); // Remove .js extension
   const tsFile = baseName + ".ts";
+  const tsxFile = baseName + ".tsx";
 
-  if (fs.existsSync(tsFile)) {
+  if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
     if (safeDelete(jsFile)) {
       jsDeleted++;
     }
@@ -199,8 +200,9 @@ const dtsFiles: string[] = findFiles(targetDir, ".d.ts", [
 for (const dtsFile of dtsFiles) {
   const baseName = dtsFile.slice(0, -5); // Remove .d.ts extension
   const tsFile = baseName + ".ts";
+  const tsxFile = baseName + ".tsx";
 
-  if (fs.existsSync(tsFile)) {
+  if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
     if (safeDelete(dtsFile)) {
       dtsDeleted++;
     }
