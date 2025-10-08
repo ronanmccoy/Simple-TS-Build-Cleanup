@@ -31,12 +31,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yourusername/simple-ts-build-cleanup.git"
+    "url": "https://github.com/ronanmccoy/simple-ts-build-cleanup.git"
   },
   "bugs": {
-    "url": "https://github.com/yourusername/simple-ts-build-cleanup/issues"
+    "url": "https://github.com/ronanmccoy/simple-ts-build-cleanup/issues"
   },
-  "homepage": "https://github.com/yourusername/simple-ts-build-cleanup#readme",
+  "homepage": "https://github.com/ronanmccoy/simple-ts-build-cleanup#readme",
   "files": [
     "dist/",
     "README.md"

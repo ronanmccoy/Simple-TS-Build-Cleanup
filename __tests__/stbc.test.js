@@ -96,6 +96,24 @@ describe("stbc - Simple TypeScript Build Cleanup", () => {
 
       expect(fileExists("types.d.ts")).toBe(true);
     });
+
+    test("should delete .jsx file when corresponding .tsx file exists", () => {
+      createTestFile("Component.tsx", "export const Component = () => <div />;");
+      createTestFile("Component.jsx", "export const Component = () => <div />;");
+
+      runStbc();
+
+      expect(fileExists("Component.tsx")).toBe(true);
+      expect(fileExists("Component.jsx")).toBe(false);
+    });
+
+    test("should NOT delete .jsx file when NO corresponding .tsx file exists", () => {
+      createTestFile("legacy.jsx", "export const Legacy = () => <div />;");
+
+      runStbc();
+
+      expect(fileExists("legacy.jsx")).toBe(true);
+    });
   });
 
   describe("Recursive directory handling", () => {

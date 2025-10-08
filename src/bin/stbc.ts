@@ -65,7 +65,7 @@ Ignored directories:
   - dist/
 
 What it does:
-  - Removes .js files when a corresponding .ts or .tsx file exists
+  - Removes .js and .jsx files when a corresponding .ts or .tsx file exists
   - Removes .d.ts files when a corresponding .ts or .tsx file exists
   - Recursively processes all subdirectories
     `);
@@ -186,6 +186,24 @@ for (const jsFile of jsFiles) {
 
   if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
     if (safeDelete(jsFile)) {
+      jsDeleted++;
+    }
+  }
+}
+
+// Process .jsx files
+const jsxFiles: string[] = findFiles(targetDir, ".jsx", [
+  "node_modules",
+  "cdk.out",
+  "dist",
+]);
+for (const jsxFile of jsxFiles) {
+  const baseName = jsxFile.slice(0, -4); // Remove .jsx extension
+  const tsFile = baseName + ".ts";
+  const tsxFile = baseName + ".tsx";
+
+  if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
+    if (safeDelete(jsxFile)) {
       jsDeleted++;
     }
   }
