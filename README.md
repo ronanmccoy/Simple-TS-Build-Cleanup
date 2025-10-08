@@ -2,6 +2,8 @@
 
 A Node.js CLI tool that automatically removes compiled JavaScript and TypeScript declaration files when their corresponding TypeScript source files exist.
 
+This is a practice project to build an NPM package. The basic foundation of this was 'vibe coded' with Claude.ai. This is in no way related to other similar packages out there that are most likely better and more sophisticated.
+
 ## Quick Start
 
 ```bash
