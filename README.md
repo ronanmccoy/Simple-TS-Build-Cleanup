@@ -27,10 +27,10 @@ npx stbc --version
 
 This tool recursively searches through a project directory and removes:
 
-- `.js` files that have a corresponding `.ts` file with the same name
-- `.d.ts` files that have a corresponding `.ts` file with the same name
+- `.js` and `.jsx` files that have a corresponding `.ts` or `.tsx` file with the same name
+- `.d.ts` files that have a corresponding `.ts` or `.tsx` file with the same name
 
-Perfect for cleaning up compiled artifacts in TypeScript projects where you want to keep only the source `.ts` files.
+Perfect for cleaning up compiled artifacts in TypeScript or React projects where you want to keep only the source `.ts` and `.tsx` files.
 
 ## Ignored Directories
 
@@ -73,6 +73,7 @@ stbc [options]
 - `-d <directory>` - Specify a directory to clean (default: current directory)
 - `--help` - Show help message
 - `--version` - Show version number
+- `--dry-run` - Preview what would be deleted without actually deleting
 
 ### Basic Usage
 
@@ -133,7 +134,7 @@ Ignoring: node_modules, cdk.out, dist
 Cleanup complete!
 
 Summary:
-  .js files removed: 15
+  .js/.jsx files removed: 15
   .d.ts files removed: 12
   Total files removed: 27
 
@@ -170,7 +171,7 @@ If files cannot be deleted (permissions, locks, etc.), the tool will:
 Cleanup complete!
 
 Summary:
-  .js files removed: 15
+  .js/.jsx files removed: 15
   .d.ts files removed: 10
   Total files removed: 25
 
