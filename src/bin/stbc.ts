@@ -51,6 +51,7 @@ Usage:
 
 Options:
   -d <directory>    Specify a directory to clean (default: current directory)
+  --dry-run         Preview what would be deleted without actually deleting
   --help            Show this help message
   --version         Show version number
 
@@ -58,6 +59,7 @@ Examples:
   stbc                    # Clean current directory
   stbc -d ./src          # Clean the src directory
   stbc -d /path/to/app   # Clean specific path
+  stbc --dry-run         # Preview what would be deleted
 
 Ignored directories:
   - node_modules/
@@ -82,6 +84,7 @@ function showVersion(): void {
 // Parse command line arguments
 const args: string[] = process.argv.slice(2);
 let targetDir: string = process.cwd();
+let isDryRun: boolean = false;
 
 // Check for --help flag
 if (args.includes("--help")) {
@@ -91,6 +94,11 @@ if (args.includes("--help")) {
 // Check for --version flag
 if (args.includes("--version")) {
   showVersion();
+}
+
+// Check for --dry-run flag
+if (args.includes("--dry-run")) {
+  isDryRun = true;
 }
 
 // Check for -d flag
@@ -115,12 +123,21 @@ if (!fs.statSync(targetDir).isDirectory()) {
   process.exit(1);
 }
 
-console.log(`Cleaning up compiled files in: ${targetDir}`);
-console.log("Ignoring: node_modules, cdk.out, dist");
-console.log("");
+if (isDryRun) {
+  console.log(`[DRY RUN] Previewing cleanup in: ${targetDir}`);
+  console.log("Ignoring: node_modules, cdk.out, dist");
+  console.log("");
+} else {
+  console.log(`Cleaning up compiled files in: ${targetDir}`);
+  console.log("Ignoring: node_modules, cdk.out, dist");
+  console.log("");
+}
 
 // Start the spinner
-startSpinner("Scanning for compiled files...");
+const spinnerMessage = isDryRun
+  ? "Scanning for files that would be deleted..."
+  : "Scanning for compiled files...";
+startSpinner(spinnerMessage);
 
 // Counters and error tracking
 let jsDeleted: number = 0;
@@ -162,7 +179,12 @@ function findFiles(
 }
 
 // Function to safely delete a file
-function safeDelete(filePath: string): boolean {
+function safeDelete(filePath: string, dryRun: boolean = false): boolean {
+  if (dryRun) {
+    // In dry-run mode, just report what would be deleted
+    return true;
+  }
+
   try {
     fs.unlinkSync(filePath);
     return true;
@@ -185,7 +207,7 @@ for (const jsFile of jsFiles) {
   const tsxFile = baseName + ".tsx";
 
   if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
-    if (safeDelete(jsFile)) {
+    if (safeDelete(jsFile, isDryRun)) {
       jsDeleted++;
     }
   }
@@ -203,7 +225,7 @@ for (const jsxFile of jsxFiles) {
   const tsxFile = baseName + ".tsx";
 
   if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
-    if (safeDelete(jsxFile)) {
+    if (safeDelete(jsxFile, isDryRun)) {
       jsDeleted++;
     }
   }
@@ -221,7 +243,7 @@ for (const dtsFile of dtsFiles) {
   const tsxFile = baseName + ".tsx";
 
   if (fs.existsSync(tsFile) || fs.existsSync(tsxFile)) {
-    if (safeDelete(dtsFile)) {
+    if (safeDelete(dtsFile, isDryRun)) {
       dtsDeleted++;
     }
   }
@@ -232,12 +254,21 @@ stopSpinner();
 
 // Report results
 console.log("");
-console.log("Cleanup complete!");
-console.log("");
-console.log("Summary:");
-console.log(`  .js files removed: ${jsDeleted}`);
-console.log(`  .d.ts files removed: ${dtsDeleted}`);
-console.log(`  Total files removed: ${jsDeleted + dtsDeleted}`);
+if (isDryRun) {
+  console.log("[DRY RUN] Preview complete!");
+  console.log("");
+  console.log("Files that would be removed:");
+  console.log(`  .js/.jsx files: ${jsDeleted}`);
+  console.log(`  .d.ts files: ${dtsDeleted}`);
+  console.log(`  Total: ${jsDeleted + dtsDeleted}`);
+} else {
+  console.log("Cleanup complete!");
+  console.log("");
+  console.log("Summary:");
+  console.log(`  .js/.jsx files removed: ${jsDeleted}`);
+  console.log(`  .d.ts files removed: ${dtsDeleted}`);
+  console.log(`  Total files removed: ${jsDeleted + dtsDeleted}`);
+}
 
 // Report errors if any
 if (errors.length > 0) {

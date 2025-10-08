@@ -222,6 +222,42 @@ describe("stbc - Simple TypeScript Build Cleanup", () => {
       expect(fileExists("other.js")).toBe(true);
     });
 
+    test("should preview deletions with --dry-run flag without actually deleting", () => {
+      createTestFile("component.ts", "");
+      createTestFile("component.js", "");
+      createTestFile("types.ts", "");
+      createTestFile("types.d.ts", "");
+
+      const output = runStbc("--dry-run");
+
+      // Files should still exist
+      expect(fileExists("component.ts")).toBe(true);
+      expect(fileExists("component.js")).toBe(true);
+      expect(fileExists("types.ts")).toBe(true);
+      expect(fileExists("types.d.ts")).toBe(true);
+
+      // Output should indicate dry run
+      expect(output).toContain("[DRY RUN]");
+      expect(output).toContain("Preview complete");
+      expect(output).toContain("would be removed");
+    });
+
+    test("should show correct counts in --dry-run mode", () => {
+      createTestFile("a.ts", "");
+      createTestFile("a.js", "");
+      createTestFile("b.tsx", "");
+      createTestFile("b.jsx", "");
+      createTestFile("c.ts", "");
+      createTestFile("c.d.ts", "");
+
+      const output = runStbc("--dry-run");
+
+      // Should report 3 files would be deleted (a.js, b.jsx, c.d.ts)
+      expect(output).toContain(".js/.jsx files: 2");
+      expect(output).toContain(".d.ts files: 1");
+      expect(output).toContain("Total: 3");
+    });
+
     test("should show help with --help flag", () => {
       const output = runStbc("--help");
 
@@ -286,7 +322,7 @@ describe("stbc - Simple TypeScript Build Cleanup", () => {
       const output = runStbc();
 
       expect(output).toContain("Cleanup complete");
-      expect(output).toContain(".js files removed: 1");
+      expect(output).toContain(".js/.jsx files removed: 1");
       expect(output).toContain(".d.ts files removed: 1");
       expect(output).toContain("Total files removed: 2");
     });
